@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Каталог комплектующих — BYTEFORGE</title>
+<meta name="description" content="Каталог комплектующих для сборки ПК. Процессоры, видеокарты, материнские платы, память, накопители." />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    colors: {
+      ink: { 950:'#070A12', 900:'#0B0F1A', 800:'#111726', 700:'#1A2233', 600:'#252F46' },
+      neon: { 400:'#7DF9FF', 500:'#22E2FF', 600:'#0FB6E3' },
+      lime: { 400:'#C6FF4E', 500:'#A8E635' },
+      accent: { 500:'#FF4D8D', 600:'#E63270' }
+    },
+    fontFamily: { sans:['Manrope','system-ui','sans-serif'], mono:['JetBrains Mono','monospace'] }
+  } } }
+</script>
+<link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="bg-ink-950 text-slate-100 font-sans antialiased min-h-screen">
+
+<header class="sticky top-0 z-40 backdrop-blur-xl bg-ink-950/70 border-b border-white/5">
+  <nav class="max-w-7xl mx-auto px-5 lg:px-10 py-4 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-neon-500 to-lime-400 grid place-items-center text-ink-950 font-extrabold">⚡</div>
+      <span class="text-xl font-extrabold tracking-tight">BYTE<span class="text-neon-400">FORGE</span></span>
+    </a>
+    <div class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300">
+      <a href="index.html" class="hover:text-white">Главная</a>
+      <a href="index.html#builds" class="hover:text-white">Готовые сборки</a>
+      <a href="configurator.html" class="hover:text-white">Конфигуратор</a>
+    </div>
+    <a href="configurator.html" class="px-4 py-2 rounded-lg bg-lime-400 text-ink-950 font-bold text-sm hover:bg-lime-500">Собрать ПК →</a>
+  </nav>
+</header>
+
+<section class="border-b border-white/5 bg-ink-900/40">
+  <div class="max-w-7xl mx-auto px-5 lg:px-10 py-10 lg:py-14">
+    <div class="text-xs font-mono text-neon-400 uppercase tracking-widest">Каталог</div>
+    <h1 class="mt-2 text-3xl lg:text-5xl font-extrabold tracking-tight">База комплектующих</h1>
+    <p class="mt-2 text-slate-400 max-w-2xl">Всё, что мы устанавливаем в сборки. Хочешь конкретную позицию? Жми «В конфигуратор» — добавим в твою сборку.</p>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-5 lg:px-10 py-10">
+  <div id="catNav" class="flex gap-2 overflow-x-auto pb-3"></div>
+  <div id="catalogGrid" class="mt-6 grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+</section>
+
+<footer class="border-t border-white/5 bg-ink-950 mt-10">
+  <div class="max-w-7xl mx-auto px-5 lg:px-10 py-8 flex items-center justify-between flex-wrap gap-4">
+    <div class="text-xs text-slate-500">© 2026 BYTEFORGE · Цены в BYN</div>
+    <div class="flex gap-3 text-xs">
+      <a href="index.html" class="text-slate-400 hover:text-white">Главная</a>
+      <a href="configurator.html" class="text-slate-400 hover:text-white">Конфигуратор</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/data.js"></script>
+<script>
+(function() {
+  let active = 'cpu';
+  const nav = document.getElementById('catNav');
+  nav.innerHTML = window.CATEGORIES.map(c =>
+    `<button data-cat="${c.id}" class="step-pill ${c.id===active?'active':''}">
+      <span>${c.icon}</span><span>${c.label}</span>
+      <span class="num">${(window.COMPONENTS[c.id]||[]).length}</span>
+    </button>`).join('');
+  nav.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => {
+    active = b.dataset.cat; render();
+  }));
+
+  function specs(cat, p) {
+    switch(cat){
+      case 'cpu': return `${p.cores}я/${p.threads}п · ${p.boost} ГГц · ${p.socket} · TDP ${p.tdp}W`;
+      case 'mb': return `${p.socket} · ${p.ramType} · ${p.formFactor}`;
+      case 'ram': return `${p.size}GB ${p.type} ${p.speed} МГц ${p.kit}`;
+      case 'gpu': return `${p.vram}GB · TDP ${p.tdp}W · ${p.length}мм`;
+      case 'ssd': return `${p.size}GB · ${p.nvme ? 'NVMe' : 'SATA'}`;
+      case 'psu': return `${p.watt}W · ${p.cert}${p.modular?' · модульный':''}`;
+      case 'case': return `до ${p.maxGpu}мм GPU · до ${p.maxCooler}мм кулер · ${p.formFactor}`;
+      case 'cooler': return `${p.type==='aio'?'СВО':'воздух'} · до ${p.tdp}W · ${p.height}мм`;
+    }
+    return '';
+  }
+
+  function render() {
+    nav.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === active));
+    const items = (window.COMPONENTS[active] || []).slice().sort((a,b)=>a.price-b.price);
+    const grid = document.getElementById('catalogGrid');
+    grid.innerHTML = items.map(p => `
+      <div class="card p-5 fade-in">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500">${p.brand}</div>
+            <div class="font-bold mt-1">${p.name}</div>
+          </div>
+          <span class="tag ${p.tier==='top'?'hot':p.tier==='high'?'top':p.tier==='mid'?'new':''}">${({budget:'базовый',mid:'средний',high:'топ',top:'премиум'})[p.tier]}</span>
+        </div>
+        <div class="specs mt-3">${specs(active, p)}</div>
+        <div class="mt-4 pt-4 border-t border-white/5 flex items-center justify-between">
+          <div class="text-xl font-extrabold">${p.price.toLocaleString('ru-RU')} <span class="text-xs text-slate-400">BYN</span></div>
+          <a href="configurator.html?${active}=${p.id}" class="text-xs px-3 py-2 rounded-lg bg-neon-500/10 text-neon-400 hover:bg-neon-500 hover:text-ink-950 font-bold transition">В конфигуратор →</a>
+        </div>
+      </div>`).join('');
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
