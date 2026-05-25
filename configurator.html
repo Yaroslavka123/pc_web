@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Конфигуратор ПК — BYTEFORGE</title>
+<meta name="description" content="Умный конфигуратор ПК с проверкой совместимости. Выбирай комплектующие — мы подскажем что подходит." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    colors: {
+      ink: { 950:'#070A12', 900:'#0B0F1A', 800:'#111726', 700:'#1A2233', 600:'#252F46' },
+      neon: { 400:'#7DF9FF', 500:'#22E2FF', 600:'#0FB6E3' },
+      lime: { 400:'#C6FF4E', 500:'#A8E635' },
+      accent: { 500:'#FF4D8D', 600:'#E63270' }
+    },
+    fontFamily: { sans:['Manrope','system-ui','sans-serif'], mono:['JetBrains Mono','monospace'] },
+    boxShadow: { glow:'0 0 40px -10px rgba(34,226,255,0.45)', glowLime:'0 0 40px -10px rgba(198,255,78,0.45)' }
+  } } }
+</script>
+<link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="bg-ink-950 text-slate-100 font-sans antialiased min-h-screen">
+
+<header class="sticky top-0 z-40 backdrop-blur-xl bg-ink-950/70 border-b border-white/5">
+  <nav class="max-w-7xl mx-auto px-5 lg:px-10 py-4 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-neon-500 to-lime-400 grid place-items-center text-ink-950 font-extrabold">⚡</div>
+      <span class="text-xl font-extrabold tracking-tight">BYTE<span class="text-neon-400">FORGE</span></span>
+    </a>
+    <div class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300">
+      <a href="index.html" class="hover:text-white">Главная</a>
+      <a href="index.html#builds" class="hover:text-white">Готовые сборки</a>
+      <a href="catalog.html" class="hover:text-white">Каталог</a>
+    </div>
+    <a href="tel:+375291234567" class="hidden md:inline text-sm font-semibold hover:text-neon-400">+375 (29) 123-45-67</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="border-b border-white/5 bg-ink-900/40">
+  <div class="max-w-7xl mx-auto px-5 lg:px-10 py-10 lg:py-14">
+    <div class="flex items-start justify-between flex-wrap gap-6">
+      <div>
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-400/10 border border-lime-400/30 text-xs font-mono text-lime-400">
+          <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+          Проверка совместимости в реальном времени
+        </span>
+        <h1 class="mt-4 text-3xl lg:text-5xl font-extrabold tracking-tight">Конфигуратор сборки</h1>
+        <p class="mt-2 text-slate-400 max-w-2xl">Выбирай компоненты — сайт сам отметит несовместимые, посчитает мощность БП и подскажет, где сэкономить.</p>
+      </div>
+      <div class="flex items-center gap-3 flex-wrap">
+        <button id="presetWizard" class="px-4 py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 font-semibold text-sm">🧙 Помощник подбора</button>
+        <button id="presetReset" class="px-4 py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 font-semibold text-sm">↺ Сбросить</button>
+      </div>
+    </div>
+
+    <!-- preset chips -->
+    <div class="mt-6 flex flex-wrap gap-2" id="presetChips">
+      <button data-preset="office-essentials" class="chip">🏢 Офис · ~840 BYN</button>
+      <button data-preset="starter-gaming"    class="chip">🎮 FullHD-гейминг · ~2 100 BYN</button>
+      <button data-preset="sweetspot-2k"      class="chip">🚀 2K @ 144 · ~4 500 BYN</button>
+      <button data-preset="phantom-rtx"       class="chip">⚡ Стрим Phantom · ~5 500 BYN</button>
+      <button data-preset="creator-pro"       class="chip">🎬 Creator Pro · ~9 800 BYN</button>
+      <button data-preset="apex-4k"           class="chip">👑 Apex 4K · ~13 000 BYN</button>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN -->
+<section class="max-w-7xl mx-auto px-5 lg:px-10 py-10 grid lg:grid-cols-[1fr_360px] gap-8">
+  <!-- LEFT: categories + parts -->
+  <div>
+    <div id="categoryNav" class="flex gap-2 overflow-x-auto pb-3 -mx-2 px-2"></div>
+
+    <div id="partList" class="mt-6"></div>
+  </div>
+
+  <!-- RIGHT: summary -->
+  <aside class="lg:sticky lg:top-24 self-start space-y-4">
+    <div class="rounded-2xl bg-ink-900 border border-white/10 p-5">
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-mono text-neon-400 uppercase tracking-wider">Ваша сборка</div>
+        <div id="readyDot" class="w-2 h-2 rounded-full bg-yellow-400"></div>
+      </div>
+      <div class="mt-3">
+        <div class="text-xs text-slate-400">Итого</div>
+        <div class="flex items-end gap-2">
+          <div id="totalPrice" class="text-4xl font-extrabold">0</div>
+          <div class="text-base text-slate-400 mb-1">BYN</div>
+        </div>
+        <div class="text-xs text-slate-500 mt-1">+ сборка 150 BYN · тест 48ч</div>
+      </div>
+
+      <div id="summaryList" class="mt-5 space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+
+      <div class="mt-5 pt-5 border-t border-white/10">
+        <div class="text-xs text-slate-400 mb-1">Рекомендуемая мощность БП</div>
+        <div class="flex items-baseline gap-2">
+          <span id="recPsu" class="text-2xl font-bold">—</span>
+          <span class="text-sm text-slate-500">Вт</span>
+        </div>
+      </div>
+
+      <div id="compatStatus" class="mt-5"></div>
+
+      <div class="mt-5 grid grid-cols-2 gap-2">
+        <button id="saveBuild" class="px-3 py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 font-semibold text-sm">💾 Сохранить</button>
+        <button id="shareBuild" class="px-3 py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 font-semibold text-sm">🔗 Поделиться</button>
+      </div>
+      <button id="orderBuild" class="mt-2 w-full px-4 py-4 rounded-xl bg-lime-400 text-ink-950 font-extrabold hover:bg-lime-500 transition shadow-glowLime">
+        Оформить заказ →
+      </button>
+    </div>
+
+    <div class="rounded-2xl bg-gradient-to-br from-neon-500/10 to-lime-400/10 border border-neon-500/20 p-5">
+      <div class="text-xs font-mono text-neon-400">💬 Совет инженера</div>
+      <div id="advice" class="mt-2 text-sm text-slate-300 leading-relaxed">Выбери процессор и видеокарту — я подскажу, что подходит по балансу и цене.</div>
+    </div>
+  </aside>
+</section>
+
+<!-- ORDER MODAL -->
+<div id="orderModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink-950/80 backdrop-blur">
+  <div class="bg-ink-900 border border-white/10 rounded-3xl max-w-md w-full p-8">
+    <div class="flex items-start justify-between">
+      <h3 class="text-2xl font-extrabold">Оформление заказа</h3>
+      <button id="closeOrder" class="text-slate-400 hover:text-white text-2xl leading-none">×</button>
+    </div>
+    <p class="mt-2 text-sm text-slate-400">Менеджер свяжется в течение 15 минут (пн–сб, 10–20).</p>
+    <form id="orderForm" class="mt-5 space-y-3">
+      <input required name="name" placeholder="Имя" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-neon-500 focus:outline-none" />
+      <input required name="phone" placeholder="+375 (29) ..." class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-neon-500 focus:outline-none" />
+      <input name="city" placeholder="Город (необязательно)" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-neon-500 focus:outline-none" />
+      <textarea name="comment" placeholder="Комментарий (необязательно)" rows="3" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-neon-500 focus:outline-none"></textarea>
+      <label class="flex items-start gap-2 text-xs text-slate-400">
+        <input required type="checkbox" class="mt-0.5"/>
+        Согласен на обработку персональных данных
+      </label>
+      <button class="w-full px-4 py-4 rounded-xl bg-lime-400 text-ink-950 font-extrabold hover:bg-lime-500">Подтвердить заказ</button>
+    </form>
+  </div>
+</div>
+
+<!-- WIZARD MODAL -->
+<div id="wizardModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink-950/80 backdrop-blur">
+  <div class="bg-ink-900 border border-white/10 rounded-3xl max-w-lg w-full p-8 fade-in">
+    <div class="flex items-start justify-between">
+      <div>
+        <div class="text-xs font-mono text-neon-400 uppercase tracking-widest">Помощник</div>
+        <h3 class="mt-1 text-2xl font-extrabold">Соберём за минуту</h3>
+      </div>
+      <button id="closeWizard" class="text-slate-400 hover:text-white text-2xl leading-none">×</button>
+    </div>
+    <div id="wizardBody" class="mt-6"></div>
+  </div>
+</div>
+
+<footer class="border-t border-white/5 bg-ink-950 mt-10">
+  <div class="max-w-7xl mx-auto px-5 lg:px-10 py-8 flex items-center justify-between flex-wrap gap-4">
+    <div class="text-xs text-slate-500">© 2026 BYTEFORGE · Цены в BYN, актуальны для Минска</div>
+    <div class="flex items-center gap-3 text-xs">
+      <a href="index.html" class="text-slate-400 hover:text-white">Главная</a>
+      <span class="text-slate-700">·</span>
+      <a href="catalog.html" class="text-slate-400 hover:text-white">Каталог</a>
+      <span class="text-slate-700">·</span>
+      <a href="tel:+375291234567" class="text-slate-400 hover:text-white">+375 (29) 123-45-67</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/builds.js"></script>
+<script src="assets/js/configurator.js"></script>
+</body>
+</html>
